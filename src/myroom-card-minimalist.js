@@ -1,71 +1,6 @@
 import { LitElement, html, css } from 'lit-element';
 import packageInfo from '../package.json';
 
-// Template colors
-// if the user selected theme provides the --color- variables it will be used
-// otherwise fallback colors are used
-const COLOR_TEMPLATES = {
-	blue: {
-		icon_color: 'rgba(var(--color-blue, 61, 90, 254),1)',
-		background_color: 'rgba(var(--color-blue, 61, 90, 254), 0.2)',
-		text_color: 'rgba(var(--color-blue-text, 61, 90, 254),1)',
-	},
-	lightblue: {
-		icon_color: 'rgba(var(--color-lightblue, 3, 169, 244),1)',
-		background_color: 'rgba(var(--color-lightblue, 3, 169, 244), 0.2)',
-		text_color: 'rgba(var(--color-lightblue-text, 3, 169, 244),1)',
-	},
-	red: {
-		icon_color: 'rgba(var(--color-red, 245, 68, 54),1)',
-		background_color: 'rgba(var(--color-red, 245, 68, 54), 0.2)',
-		text_color: 'rgba(var(--color-red-text, 245, 68, 54),1)',
-	},
-	green: {
-		icon_color: 'rgba(var(--color-green, 1, 200, 82),1)',
-		background_color: 'rgba(var(--color-green, 1, 200, 82), 0.2)',
-		text_color: 'rgba(var(--color-green-text, 1, 200, 82),1)',
-	},
-	lightgreen: {
-		icon_color: 'rgba(var(--color-lightgreen, 139, 195, 74),1)',
-		background_color: 'rgba(var(--color-lightgreen, 139, 195, 74), 0.2)',
-		text_color: 'rgba(var(--color-lightgreen-text, 139, 195, 74),1)',
-	},
-	yellow: {
-		icon_color: 'rgba(var(--color-yellow, 255, 145, 1),1)',
-		background_color: 'rgba(var(--color-yellow, 255, 145, 1), 0.2)',
-		text_color: 'rgba(var(--color-yellow-text, 255, 145, 1),1)',
-	},
-	purple: {
-		icon_color: 'rgba(var(--color-purple, 102, 31, 255),1)',
-		background_color: 'rgba(var(--color-purple, 102, 31, 255), 0.2)',
-		text_color: 'rgba(var(--color-purple-text, 102, 31, 255),1)',
-	},
-	orange: {
-		icon_color: 'rgba(var(--color-orange, 255, 87, 34),1)',
-		background_color: 'rgba(var(--color-orange, 255, 87, 34), 0.2)',
-		text_color: 'rgba(var(--color-orange-text, 255, 87, 34),1)',
-	},
-	pink: {
-		icon_color: 'rgba(var(--color-pink, 233, 30, 99),1)',
-		background_color: 'rgba(var(--color-pink, 233, 30, 99), 0.2)',
-		text_color: 'rgba(var(--color-pink-text, 233, 30, 99),1)',
-	},
-	grey: {
-		icon_color: 'rgba(var(--color-grey, 158, 158, 158),1)',
-		background_color: 'rgba(var(--color-grey, 158, 158, 158), 0.2)',
-		text_color: 'rgba(var(--color-grey-text, 158, 158, 158),1)',
-	},
-	teal: {
-		icon_color: 'rgba(var(--color-teal, 0, 150, 136),1)',
-		background_color: 'rgba(var(--color-teal, 0, 150, 136), 0.2)',
-		text_color: 'rgba(var(--color-teal-text, 0, 150, 136),1)',
-	},
-	indigo: {
-		icon_color: 'rgba(var(--color-indigo, 63, 81, 181),1)',
-		background_color: 'rgba(var(--color-indigo, 63, 81, 181), 0.2)',
-		text_color: 'rgba(var(--color-indigo-text, 63, 81, 181),1)',
-	},
-};
 
 class RoomCard extends LitElement {
 	// The height of your card. Home Assistant uses this to automatically
@@ -109,12 +44,19 @@ class RoomCard extends LitElement {
 		this._config = {
 			secondary: '',
 			secondary_color: 'var(--secondary-text-color)',
+			name_font_size: '18px',
+			name_color: 'var(--primary-text-color)',
+			secondary_font_size: '14px',
+			secondary_icon_color: 'var(--secondary-text-color)',
+			secondary_icon_size: '16px',
+			icon_color: 'var(--primary-text-color)',
 			entities: [],
 			show_background_circle: true,
 			background_circle_color: 'var(--accent-color)',
+			background_circle_opacity: 0.2,
+			background_circle_size: '170px',
+			main_icon_size: '130px',
 			entities_reverse_order: false,
-			use_template_color_for_title: false,
-			use_template_color_for_secondary: false,
 			...config,
 		};
 	}
@@ -127,12 +69,14 @@ class RoomCard extends LitElement {
 		}
 
 		this._tryConnect(this._config.secondary);
+		this._connectSecondaryEntities(this._config.secondary);
 	}
 
 	// Called by HASS
 	connectedCallback() {
 		super.connectedCallback();
 		this._tryConnect(this._config.secondary);
+		this._connectSecondaryEntities(this._config.secondary);
 	}
 
 	// Called by HASS
@@ -142,7 +86,7 @@ class RoomCard extends LitElement {
 
 	// Register our custom editor
 	static getConfigElement() {
-		return document.createElement('room-card-minimalist-editor');
+		return document.createElement('myroom-card-minimalist-editor');
 	}
 
 	// Provide stub config for preview
@@ -150,63 +94,45 @@ class RoomCard extends LitElement {
 		return {
 			name: 'Living Room',
 			icon: 'mdi:sofa',
-			card_template: 'blue_no_state',
-			secondary: '22.5°C',
+			icon_color: '#3d5afe',
+			background_circle_color: 'rgba(61, 90, 254, 0.2)',
+			secondary:
+				'mdi:temperature-celsius:red\\s2entity:sensor.living_room_temperature\\n65%\\s2mdi:water-percent:blue\\s3phu:custom-icon:green',
+			name_font_size: '20px',
+			name_color: '#3d5afe',
+			secondary_font_size: '16px',
+			secondary_icon_color: '#ff6b6b',
+			secondary_icon_size: '24px',
+			main_icon_size: '130px',
+			background_circle_size: '170px',
 			entities: [
 				{
-					type: 'template',
-					icon: 'mdi:ceiling-light',
-					icon_off: 'mdi:ceiling-light-outline',
-					condition: 'Lights On',
-					template_on: 'yellow',
+					entity: 'light.living_room_lights',
+					icon_template: '{% if is_state("light.living_room_lights", "on") %}mdi:ceiling-light{% else %}mdi:ceiling-light-outline{% endif %}',
+					color_template: '{% if is_state("light.living_room_lights", "on") %}orange{% else %}grey{% endif %}',
 				},
 				{
-					type: 'template',
-					icon: 'mdi:motion-sensor',
-					icon_off: 'mdi:motion-sensor-off',
-					condition: 'Motion',
-					template_on: 'green',
+					entity: 'binary_sensor.living_room_motion',
+					color_template: '{% if is_state("binary_sensor.living_room_motion", "on") %}green{% else %}grey{% endif %}',
 				},
 				{
-					type: 'template',
-					icon: 'mdi:radiator',
-					icon_off: 'mdi:radiator-disabled',
-					condition: '',
-					template_off: 'red',
+					entity: 'sensor.luci_accese',
+					on_state: '0',
+					icon_template: 'mdi:lightbulb-group',
+					color_template: '{% if is_state("sensor.luci_accese", "0") %}grey{% else %}orange{% endif %}',
 				},
 			],
 		};
 	}
 
-	// Apply card template to get background circle color and icon color
-	_applyCardTemplate() {
-		if (
-			this._config.card_template &&
-			COLOR_TEMPLATES[this._config.card_template]
-		) {
-			const template = COLOR_TEMPLATES[this._config.card_template];
-			return {
-				background_circle_color: template.background_color,
-				icon_color: template.icon_color,
-				text_color: template.text_color,
-			};
-		}
-		return {
-			background_circle_color:
-				this._config.background_circle_color || 'var(--accent-color)',
-			icon_color: this._config.icon_color || 'rgb(var(--rgb-white))',
-			text_color: 'var(--primary-text-color)',
-		};
-	}
 
 	// The render() function of a LitElement returns the HTML of your card, and any time one or the
 	// properties defined above are updated, the correct parts of the rendered html are magically
 	// replaced with the new values.  Check https://lit.dev for more info.
 	render() {
-		const secondary = this._getValueRawOrTemplate(this._config.secondary);
-		const secondaryColor = this._getValueRawOrTemplate(
-			this._config.secondary_color
-		);
+		const secondary = this._config.secondary;
+		const processedSecondary = this._processSecondaryInfo(secondary);
+		const secondaryColor = this._getValueRawOrTemplate(this._config.secondary_color);
 		let entitiesToShow = this._config.entities.slice(0, 4); // Always show max 4 entities
 
 		// Reverse order if configured
@@ -214,16 +140,23 @@ class RoomCard extends LitElement {
 			entitiesToShow = [...entitiesToShow].reverse();
 		}
 
-		const { background_circle_color, icon_color, text_color } =
-			this._applyCardTemplate();
+		// Get colors from configuration
+		const titleColor = this._getValueRawOrTemplate(this._config.name_color || 'var(--primary-text-color)');
+		const finalSecondaryColor = secondaryColor;
+		const iconColor = this._getValueRawOrTemplate(this._config.icon_color || 'var(--primary-text-color)');
+		const backgroundCircleColor = this._getValueRawOrTemplate(this._config.background_circle_color || 'var(--accent-color)');
 
-		// Determine title and secondary colors
-		const titleColor = this._config.use_template_color_for_title
-			? this._getValueRawOrTemplate(text_color)
-			: 'var(--primary-text-color)';
-		const finalSecondaryColor = this._config.use_template_color_for_secondary
-			? this._getValueRawOrTemplate(text_color)
-			: secondaryColor;
+		// Get custom font sizes
+		const nameFontSize = this._getValueRawOrTemplate(this._config.name_font_size || '18px');
+		const secondaryFontSize = this._getValueRawOrTemplate(
+			this._config.secondary_font_size || '14px'
+		);
+
+		// Get icon and circle sizes
+		const mainIconSize = this._getValueRawOrTemplate(this._config.main_icon_size || '80px');
+		const backgroundCircleSize = this._getValueRawOrTemplate(
+			this._config.background_circle_size || '175px'
+		);
 
 		return html`
 			<ha-card
@@ -237,18 +170,26 @@ class RoomCard extends LitElement {
 				.config=${this._config}
 				tabindex="0"
 			>
-				<div class="container">
+				<div class="container" style="--main-icon-size: ${mainIconSize}; --background-circle-size: ${backgroundCircleSize}">
 					<div class="content-main">
 						<div class="text-content">
-							<span class="primary" style="color: ${titleColor}"
+							<span
+								class="primary"
+								style="color: ${titleColor}; font-size: ${nameFontSize}"
 								>${this._config.name}</span
 							>
-							${secondary
-								? html`<span
+							${processedSecondary
+								? html`<div
 										class="secondary"
-										style="color: ${finalSecondaryColor}"
-										>${secondary}</span
-								  >`
+										style="color: ${finalSecondaryColor}; font-size: ${secondaryFontSize}"
+									>
+										${processedSecondary.map(
+											(line, lineIndex) => html`
+												${lineIndex > 0 ? html`<br />` : ''}
+												${line.map((part) => part)}
+											`
+										)}
+									</div>`
 								: ''}
 						</div>
 
@@ -257,17 +198,13 @@ class RoomCard extends LitElement {
 								? html`
 										<div
 											class="icon-background"
-											style="background-color: ${this._getValueRawOrTemplate(
-												background_circle_color
-											)}"
+											style="background-color: ${backgroundCircleColor}; opacity: ${this._config.background_circle_opacity}"
 										></div>
-								  `
+									`
 								: ''}
 							<div
 								class="icon"
-								style="--icon-color: ${this._getValueRawOrTemplate(
-									icon_color
-								)};"
+								style="--icon-color: ${iconColor};"
 							>
 								<ha-icon .icon=${this._config.icon} />
 							</div>
@@ -290,71 +227,6 @@ class RoomCard extends LitElement {
 		`;
 	}
 
-	// Check if an entity is a climate entity
-	_isClimateEntity(entityId) {
-		return entityId && entityId.startsWith('climate.');
-	}
-
-	// Apply templates to get final colors
-	_applyTemplates(item, state, currentHvacMode = null) {
-		// For climate entities, use mode-specific configuration if available
-		if (this._isClimateEntity(item.entity) && currentHvacMode) {
-			const modeTemplate = item[`template_${currentHvacMode}`];
-			const modeColor = item[`color_${currentHvacMode}`];
-			const modeBackgroundColor = item[`background_color_${currentHvacMode}`];
-
-			let result = {
-				icon_color: 'var(--primary-text-color)',
-				background_color: 'var(--secondary-background-color)',
-				text_color: 'var(--primary-text-color)',
-			};
-
-			// Apply mode-specific template
-			if (modeTemplate && COLOR_TEMPLATES[modeTemplate]) {
-				result = { ...result, ...COLOR_TEMPLATES[modeTemplate] };
-			}
-
-			// Override with mode-specific colors
-			if (modeColor) result.icon_color = modeColor;
-			if (modeBackgroundColor) result.background_color = modeBackgroundColor;
-
-			return result;
-		}
-
-		// Support both new (template_on/template_off) and legacy (templates_on/templates_off) naming
-		const templates =
-			state === 'on'
-				? item.template_on || item.templates_on
-				: item.template_off || item.templates_off;
-		let result = {
-			icon_color: 'var(--primary-text-color)',
-			background_color: 'var(--secondary-background-color)',
-			text_color: 'var(--primary-text-color)',
-		};
-
-		if (templates) {
-			// Handle both single template (string) and legacy array format
-			const templateList = Array.isArray(templates) ? templates : [templates];
-			templateList.forEach((template) => {
-				if (COLOR_TEMPLATES[template]) {
-					result = { ...result, ...COLOR_TEMPLATES[template] };
-				}
-			});
-		}
-
-		// Override with explicit colors if provided
-		if (state === 'on') {
-			if (item.color_on) result.icon_color = item.color_on;
-			if (item.background_color_on)
-				result.background_color = item.background_color_on;
-		} else {
-			if (item.color_off) result.icon_color = item.color_off;
-			if (item.background_color_off)
-				result.background_color = item.background_color_off;
-		}
-
-		return result;
-	}
 
 	// Handle card click
 	_handleCardClick(e) {
@@ -500,14 +372,7 @@ class RoomCard extends LitElement {
 		if (config.type === 'entity' && config.entity) {
 			const domain = config.entity.split('.')[0];
 			if (
-				[
-					'light',
-					'switch',
-					'fan',
-					'automation',
-					'script',
-					'input_boolean',
-				].includes(domain)
+				['light', 'switch', 'fan', 'automation', 'script', 'input_boolean'].includes(domain)
 			) {
 				return {
 					action: 'call-service',
@@ -522,69 +387,73 @@ class RoomCard extends LitElement {
 
 	// Get the state icon for an item
 	_getItemHTML(item) {
-		let stateValue = '';
+		// Determine state from entity if present
 		let stateIsOn = false;
-		let currentHvacMode = null;
-
-		if (item.type === 'entity') {
-			stateValue = this._getValue(item.entity);
-
-			// Special handling for climate entities
-			if (this._isClimateEntity(item.entity)) {
-				const entityState = this.hass.states[item.entity];
-				if (entityState && entityState.state) {
-					currentHvacMode = entityState.state;
-					// For climate entities, consider it "on" if not in "off" mode
-					stateIsOn = currentHvacMode !== 'off';
-				}
-			} else {
-				// Regular entity logic
+		if (item.entity) {
+			const stateValue = this._getValue(item.entity);
+			if (item.on_state) {
 				stateIsOn = stateValue == item.on_state;
-			}
-		} else if (item.type == 'template') {
-			stateValue = this._getValue(item.condition);
-			stateIsOn = stateValue != '';
-		} else {
-			return html`<span class="invalid-entity">invalid type</span>`;
-		}
-
-		const { icon_color, background_color } = this._applyTemplates(
-			item,
-			stateIsOn ? 'on' : 'off',
-			currentHvacMode
-		);
-
-		// Get actual color from light entity if use_light_color is enabled
-		let finalIconColor = icon_color;
-		let finalBackgroundColor = background_color;
-		if (item.use_light_color && stateIsOn && item.type === 'entity') {
-			const entityState = this.hass.states[item.entity];
-			if (entityState && entityState.attributes.rgb_color) {
-				const [r, g, b] = entityState.attributes.rgb_color;
-				finalIconColor = `rgb(${r}, ${g}, ${b})`;
-				// Create a darker/transparent background color similar to color templates
-				finalBackgroundColor = `rgba(${r}, ${g}, ${b}, 0.2)`;
-			}
-		}
-
-		// Determine icon based on entity type and state
-		let icon;
-		if (this._isClimateEntity(item.entity) && currentHvacMode) {
-			// For climate entities, use icon_off when in "off" mode, otherwise use main icon
-			if (currentHvacMode === 'off' && item.icon_off) {
-				icon = item.icon_off;
 			} else {
-				icon = item.icon;
+				// Default logic for common domains if no on_state specified
+				const domain = item.entity.split('.')[0];
+				if (['light', 'switch', 'fan', 'automation', 'script', 'input_boolean'].includes(domain)) {
+					stateIsOn = stateValue === 'on';
+				} else if (domain === 'climate') {
+					stateIsOn = stateValue !== 'off';
+				} else {
+					stateIsOn = stateValue !== 'unknown' && stateValue !== 'unavailable';
+				}
 			}
-		} else {
-			// For regular entities, use on/off logic
-			icon = stateIsOn
-				? item.icon
-				: item.icon_off
-				? item.icon_off
-				: item.icon;
 		}
-		const iconClass = !stateIsOn ? 'off' : 'on';
+
+		// Determine icon
+		let icon = 'mdi:help-circle'; // Default icon
+		if (item.icon_template) {
+			// Use template for icon
+			icon = this._getValueRawOrTemplate(item.icon_template);
+		} else if (item.entity) {
+			// Get icon from entity
+			const entityState = this.hass.states[item.entity];
+			if (entityState && entityState.attributes && entityState.attributes.icon) {
+				icon = entityState.attributes.icon;
+			} else {
+				// Use domain default icons
+				const domain = item.entity.split('.')[0];
+				const domainIcons = {
+					'light': stateIsOn ? 'mdi:lightbulb' : 'mdi:lightbulb-outline',
+					'switch': stateIsOn ? 'mdi:toggle-switch' : 'mdi:toggle-switch-off-outline',
+					'fan': stateIsOn ? 'mdi:fan' : 'mdi:fan-off',
+					'climate': 'mdi:thermostat',
+					'cover': 'mdi:window-shutter',
+					'lock': stateIsOn ? 'mdi:lock-open' : 'mdi:lock',
+					'binary_sensor': stateIsOn ? 'mdi:radiobox-marked' : 'mdi:radiobox-blank',
+					'sensor': 'mdi:eye',
+				};
+				icon = domainIcons[domain] || 'mdi:help-circle';
+			}
+		}
+
+		// Determine color
+		let finalIconColor = 'var(--primary-text-color)';
+		if (item.color_template) {
+			// Use template for color
+			finalIconColor = this._getValueRawOrTemplate(item.color_template);
+		} else if (stateIsOn) {
+			finalIconColor = 'var(--primary-color)';
+		} else {
+			finalIconColor = 'var(--secondary-text-color)';
+		}
+
+		// Determine background color
+		let finalBackgroundColor = 'var(--secondary-background-color)';
+		if (item.background_color_template) {
+			finalBackgroundColor = this._getValueRawOrTemplate(item.background_color_template);
+		} else if (stateIsOn) {
+			finalBackgroundColor = 'rgba(var(--rgb-primary-color), 0.1)';
+		}
+
+
+		const iconClass = stateIsOn ? 'on' : 'off';
 
 		return html`
 			<ha-card
@@ -632,9 +501,137 @@ class RoomCard extends LitElement {
 			this._tryConnect(item);
 		}
 
-		return this._isTemplate(item)
-			? this._templateResults[item]?.result?.toString()
-			: item;
+		return this._isTemplate(item) ? this._templateResults[item]?.result?.toString() : item;
+	}
+
+	// Check if a segment is an icon (supports mdi:, phu:, hass:, etc.)
+	_isIcon(segment) {
+		// Must contain : but not start with entity:
+		if (!segment.includes(':') || segment.startsWith('entity:')) {
+			return false;
+		}
+
+		// Common icon prefixes we recognize
+		const iconPrefixes = ['mdi', 'phu', 'hass', 'fapro', 'fab', 'fas', 'far', 'custom'];
+		const parts = segment.split(':');
+
+		// Must have at least 2 parts (prefix:name) or 3 parts (prefix:name:color)
+		if (parts.length < 2 || parts.length > 3) {
+			return false;
+		}
+
+		// First part must be a recognized icon prefix
+		return iconPrefixes.includes(parts[0].toLowerCase());
+	}
+
+	// Parse icon segment to extract icon name and color
+	_parseIconSegment(segment) {
+		const parts = segment.split(':');
+
+		if (parts.length === 2) {
+			// Simple icon: mdi:home, phu:my-icon
+			return {
+				iconName: segment,
+				iconColor: this._getDefaultIconColor(),
+			};
+		} else if (parts.length === 3) {
+			// Icon with color: mdi:home:red, phu:my-icon:#ff0000
+			const iconName = `${parts[0]}:${parts[1]}`;
+			const color = parts[2];
+			return {
+				iconName: iconName,
+				iconColor: color,
+			};
+		}
+
+		// Fallback
+		return {
+			iconName: segment,
+			iconColor: this._getDefaultIconColor(),
+		};
+	}
+
+	// Get default icon color (text color or configured color)
+	_getDefaultIconColor() {
+		// First try the configured icon color, then fall back to secondary text color
+		const configuredColor = this._getValueRawOrTemplate(this._config.secondary_icon_color);
+		const textColor = this._getValueRawOrTemplate(this._config.secondary_color);
+
+		// If secondary_icon_color is the same as default, use text color
+		if (configuredColor === 'var(--secondary-text-color)' || !configuredColor) {
+			return textColor || 'var(--secondary-text-color)';
+		}
+
+		return configuredColor;
+	}
+
+	// Process secondary info to support icons, entities, and line breaks
+	_processSecondaryInfo(secondary) {
+		if (!secondary) return null;
+
+		// First process any templates
+		const processedSecondary = this._getValueRawOrTemplate(secondary);
+		if (!processedSecondary) return null;
+
+		// Split by line breaks first (support both \n and \\n)
+		const lines = processedSecondary.replace(/\\n/g, '\n').split('\n');
+		const processedLines = lines.map((line) => {
+			const parts = [];
+			
+			// Process escape sequences for spacing:
+			// \s = single space, \s2 = 2 spaces, \s3 = 3 spaces, etc.
+			const lineWithSpaces = line
+				.replace(/\\s(\d+)/g, (match, num) => '\u00A0'.repeat(parseInt(num)))
+				.replace(/\\s/g, '\u00A0');
+			
+			// Split by spaces to identify segments
+			const segments = lineWithSpaces.split(/(\s+)/); // Split preserving spaces
+
+			segments.forEach((segment) => {
+				if (this._isIcon(segment)) {
+					// Parse icon syntax: icon-name or icon-name:color
+					const { iconName, iconColor } = this._parseIconSegment(segment);
+					const iconSize = this._getValueRawOrTemplate(
+						this._config.secondary_icon_size || '16px'
+					);
+					parts.push(
+						html`<ha-icon
+							.icon=${iconName}
+							style="margin: 0 2px; vertical-align: middle; color: ${iconColor}; --mdc-icon-size: ${iconSize};"
+						></ha-icon>`
+					);
+				} else if (segment.startsWith('entity:')) {
+					// Entity state
+					const entityId = segment.substring(7);
+					const entityState = this.hass?.states?.[entityId]?.state || 'unknown';
+					parts.push(entityState);
+				} else if (segment.trim()) {
+					// Regular text
+					parts.push(segment);
+				} else {
+					// Preserve spaces
+					parts.push(segment);
+				}
+			});
+
+			return parts;
+		});
+
+		return processedLines;
+	}
+
+	// Extract and monitor entities referenced in secondary info
+	_connectSecondaryEntities(secondary) {
+		if (!secondary || !this.hass) return;
+
+		const entityMatches = secondary.match(/entity:([a-zA-Z0-9_.]+)/g);
+		if (entityMatches) {
+			entityMatches.forEach((match) => {
+				const entityId = match.substring(7);
+				// We don't need to do anything special here, the entity state will be read directly
+				// from this.hass.states in _processSecondaryInfo
+			});
+		}
 	}
 
 	// Disconnect all template subscriptions
@@ -730,8 +727,6 @@ class RoomCard extends LitElement {
 		return css`
 			:host {
 				--main-color: rgb(var(--rgb-grey));
-				--icon-size: 80px;
-				--icon-background-size: 175px;
 				--state-icon-size: 1.8rem;
 				--state-item-size: 45px;
 				--card-primary-font-size: 18px;
@@ -749,16 +744,10 @@ class RoomCard extends LitElement {
 				border-radius: var(--ha-card-border-radius, 12px);
 				border-width: var(--ha-card-border-width, 1px);
 				border-style: solid;
-				border-color: var(
-					--ha-card-border-color,
-					var(--divider-color, #e0e0e0)
-				);
+				border-color: var(--ha-card-border-color, var(--divider-color, #e0e0e0));
 
 				/* Card shadows */
-				box-shadow: var(
-					--ha-card-box-shadow,
-					var(--material-shadow-elevation-2)
-				);
+				box-shadow: var(--ha-card-box-shadow, var(--material-shadow-elevation-2));
 				transition: box-shadow 0.3s ease;
 			}
 
@@ -817,9 +806,10 @@ class RoomCard extends LitElement {
 				align-items: center;
 				justify-content: center;
 				flex-shrink: 0;
-				align-self: flex-start;
-				width: var(--icon-size);
-				height: var(--icon-size);
+				margin-bottom: -60px;
+				margin-left: -10px;
+				width: var(--main-icon-size, 130px);
+				height: var(--main-icon-size, 130px);
 				/* Allow background circle to overflow */
 				overflow: visible;
 			}
@@ -827,12 +817,11 @@ class RoomCard extends LitElement {
 			.icon-background {
 				position: absolute;
 				/* Position the large circle to overflow bottom-left */
-				top: calc(var(--icon-size) / 2 - var(--icon-background-size) / 2);
-				left: calc(var(--icon-size) / 2 - var(--icon-background-size) / 2);
-				width: var(--icon-background-size);
-				height: var(--icon-background-size);
+				top: calc(var(--main-icon-size, 130px) / 2 - var(--background-circle-size, 170px) / 2);
+				left: calc(var(--main-icon-size, 130px) / 2 - var(--background-circle-size, 170px) / 2);
+				width: var(--background-circle-size, 170px);
+				height: var(--background-circle-size, 170px);
 				border-radius: 50%;
-				opacity: 0.2;
 				z-index: 1;
 			}
 
@@ -842,12 +831,12 @@ class RoomCard extends LitElement {
 				display: flex;
 				align-items: center;
 				justify-content: center;
-				width: var(--icon-size);
-				height: var(--icon-size);
+				width: var(--main-icon-size, 130px);
+				height: var(--main-icon-size, 130px);
 			}
 
 			.icon ha-icon {
-				--mdc-icon-size: var(--icon-size);
+				--mdc-icon-size: var(--main-icon-size, 130px);
 				color: var(--icon-color);
 				filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
 			}
@@ -935,14 +924,7 @@ class RoomCard extends LitElement {
 			/* Material-You Theme Compatibility */
 			@media (prefers-color-scheme: dark) {
 				ha-card {
-					background: var(
-						--card-background-color,
-						var(--ha-card-background, #1f1f1f)
-					);
-				}
-
-				.icon-background {
-					opacity: 0.3;
+					background: var(--card-background-color, var(--ha-card-background, #1f1f1f));
 				}
 			}
 
@@ -975,10 +957,10 @@ class RoomCard extends LitElement {
 	}
 }
 
-customElements.define('room-card-minimalist', RoomCard);
+customElements.define('myroom-card-minimalist', RoomCard);
 
 console.log(
-	`%c RoomCardMinimalist %c ${packageInfo.version}`,
-	'color: white; background: #039be5; font-weight: 700;',
-	'color: #039be5; background: white; font-weight: 700;'
+	`%c MyRoomCardMinimalist %c ${packageInfo.version} `,
+	'color: white; background: #002aff; font-weight: 700;',
+	'color: #002aff; background: white; font-weight: 700;'
 );

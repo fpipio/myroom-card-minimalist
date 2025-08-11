@@ -4,7 +4,7 @@
 	"description": "",
 	"main": "src",
 	"scripts": {
-		"build": "npx webpack --mode production --output-filename room-card-minimalist.js",
+		"build": "npx webpack --mode production --output-filename myroom-card-minimalist.js",
 		"prepare": "husky install",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",

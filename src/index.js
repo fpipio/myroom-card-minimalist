@@ -1,2 +1,2 @@
-import './room-card-minimalist-editor.js';
-import './room-card-minimalist.js';
+import './myroom-card-minimalist-editor.js';
+import './myroom-card-minimalist.js';
