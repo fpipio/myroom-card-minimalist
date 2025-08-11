@@ -1,16 +1,21 @@
-# Room Card Minimalist
+# My Room Card Minimalist
 
-[![hacs][hacs-badge]][hacs-url]
-[![release][release-badge]][release-url]
-![downloads][downloads-badge]
-![build][build-badge]
+Enhanced Home Assistant room card with customizable icons, colors, and advanced layout options.
 
-![Card - Dark Theme](https://github.com/unbekannt3/hass-room-card-minimalist/blob/main/docs/images/cards-dark.png?raw=true)
-![Card - Light Theme](https://github.com/unbekannt3/hass-room-card-minimalist/blob/main/docs/images/cards-light.png?raw=true)
+![Card - Dark Theme](docs/images/cards-dark.png)
+![Card - Light Theme](docs/images/cards-light.png)
 
-## What is Room Card Minimalist
+## What is My Room Card Minimalist
 
-Room Card Minimalist is based on [patrickfnielsen/hass-room-card](https://github.com/patrickfnielsen/hass-room-card) but extensively redesigned with added functionality in the style of the [room-card from UI Lovelace Minimalist](https://ui-lovelace-minimalist.github.io/UI/usage/cards/card_room/) which I've used in the past and missed ever since for "normal" Lovelace setups.
+My Room Card Minimalist is an enhanced version of the room card component, featuring:
+
+- **Complete customization** of icon and background circle sizes
+- **Direct color controls** without predefined templates
+- **Flexible secondary info** with icons, entities, and line breaks  
+- **Advanced spacing control** using escape sequences
+- **Multiple icon libraries** support (MDI, PHU, HASS, Custom)
+- **Organized editor UI** with expandable sections
+- **Dynamic positioning** with precise layout control
 
 It provides a fixed size card with a room name, styled icon, and optional secondary info. You can configure up to 4 entities to be displayed as buttons with icons that change based on the entity state.
 
@@ -26,8 +31,8 @@ or search for "room-card-minimalist" in HACS.
 
 ### Manual
 
-1. Download `room-card-minimalist.js` file from the [latest release][release-url].
-2. Put `room-card-minimalist.js` file into your `config/www` folder.
+1. Download `myroom-card-minimalist.js` file from the latest release.
+2. Put `myroom-card-minimalist.js` file into your `config/www` folder.
 3. Add reference to `room-card-minimalist.js` in your Dashboard. There's two ways to do that:
    - **Using UI:** _Settings_ → _Dashboards_ → _More Options icon_ → _Resources_ → _Add Resource_ → Set _Url_ as `/local/room-card-minimalist.js` → Set _Resource type_ as `JavaScript Module`.
      **Note:** If you do not see the Resources menu, you will need to enable _Advanced Mode_ in your _User Profile_
