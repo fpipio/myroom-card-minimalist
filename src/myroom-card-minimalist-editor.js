@@ -240,6 +240,22 @@ class RoomCardEditor extends LitElement {
 								label: 'Main Icon Size (CSS value, e.g., 130px, 150px)',
 								selector: { text: {} },
 							},
+							{
+								type: 'grid',
+								name: '',
+								schema: [
+									{
+										name: 'icon_margin_left',
+										label: 'Icon Position Left (CSS value, e.g., -10px, 5px)',
+										selector: { text: {} },
+									},
+									{
+										name: 'icon_margin_bottom',
+										label: 'Icon Position Bottom (CSS value, e.g., -60px, -40px)',
+										selector: { text: {} },
+									},
+								],
+							},
 						],
 					},
 
@@ -324,6 +340,11 @@ class RoomCardEditor extends LitElement {
 									},
 								],
 							},
+							{
+								name: 'secondary_icon_spacing',
+								label: 'Icon-Text Spacing (CSS value, e.g., 0px, 1px, 2px)',
+								selector: { text: {} },
+							},
 						],
 					},
 
@@ -360,6 +381,32 @@ class RoomCardEditor extends LitElement {
 						name: '',
 						title: 'Advanced Options',
 						schema: [
+							{
+								name: 'card_height',
+								label: 'Card Height (CSS value, e.g., 204px, 180px, auto)',
+								selector: { text: {} },
+							},
+							{
+								name: 'states_vertical_gap',
+								label: 'States Vertical Gap (CSS value, e.g., 12px, 8px)',
+								selector: { text: {} },
+							},
+							{
+								type: 'grid',
+								name: '',
+								schema: [
+									{
+										name: 'state_icon_size',
+										label: 'State Icons Size (CSS value, e.g., 1.8rem, 24px)',
+										selector: { text: {} },
+									},
+									{
+										name: 'state_item_size',
+										label: 'State Circle Size (CSS value, e.g., 45px, 50px)',
+										selector: { text: {} },
+									},
+								],
+							},
 							{
 								name: 'entities_reverse_order',
 								label: 'Show entities from bottom to top',

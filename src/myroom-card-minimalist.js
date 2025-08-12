@@ -49,6 +49,7 @@ class RoomCard extends LitElement {
 			secondary_font_size: '14px',
 			secondary_icon_color: 'var(--secondary-text-color)',
 			secondary_icon_size: '16px',
+			secondary_icon_spacing: '0px',
 			icon_color: 'var(--primary-text-color)',
 			entities: [],
 			show_background_circle: true,
@@ -56,6 +57,12 @@ class RoomCard extends LitElement {
 			background_circle_opacity: 0.2,
 			background_circle_size: '170px',
 			main_icon_size: '130px',
+			icon_margin_left: '-10px',
+			icon_margin_bottom: '-60px',
+			card_height: '204px',
+			states_vertical_gap: '12px',
+			state_icon_size: '1.8rem',
+			state_item_size: '45px',
 			entities_reverse_order: false,
 			...config,
 		};
@@ -153,10 +160,18 @@ class RoomCard extends LitElement {
 		);
 
 		// Get icon and circle sizes
-		const mainIconSize = this._getValueRawOrTemplate(this._config.main_icon_size || '80px');
+		const mainIconSize = this._getValueRawOrTemplate(this._config.main_icon_size || '130px');
 		const backgroundCircleSize = this._getValueRawOrTemplate(
-			this._config.background_circle_size || '175px'
+			this._config.background_circle_size || '170px'
 		);
+
+		// Get positioning and layout values
+		const iconMarginLeft = this._getValueRawOrTemplate(this._config.icon_margin_left || '-10px');
+		const iconMarginBottom = this._getValueRawOrTemplate(this._config.icon_margin_bottom || '-60px');
+		const cardHeight = this._getValueRawOrTemplate(this._config.card_height || '204px');
+		const statesVerticalGap = this._getValueRawOrTemplate(this._config.states_vertical_gap || '12px');
+		const stateIconSize = this._getValueRawOrTemplate(this._config.state_icon_size || '1.8rem');
+		const stateItemSize = this._getValueRawOrTemplate(this._config.state_item_size || '45px');
 
 		return html`
 			<ha-card
@@ -170,7 +185,7 @@ class RoomCard extends LitElement {
 				.config=${this._config}
 				tabindex="0"
 			>
-				<div class="container" style="--main-icon-size: ${mainIconSize}; --background-circle-size: ${backgroundCircleSize}">
+				<div class="container" style="--main-icon-size: ${mainIconSize}; --background-circle-size: ${backgroundCircleSize}; --icon-margin-left: ${iconMarginLeft}; --icon-margin-bottom: ${iconMarginBottom}; --card-height: ${cardHeight}; --states-vertical-gap: ${statesVerticalGap}; --state-icon-size: ${stateIconSize}; --state-item-size: ${stateItemSize}">
 					<div class="content-main">
 						<div class="text-content">
 							<span
@@ -444,12 +459,14 @@ class RoomCard extends LitElement {
 			finalIconColor = 'var(--secondary-text-color)';
 		}
 
-		// Determine background color
+		// Determine background color - use icon color with 0.4 transparency
 		let finalBackgroundColor = 'var(--secondary-background-color)';
 		if (item.background_color_template) {
 			finalBackgroundColor = this._getValueRawOrTemplate(item.background_color_template);
-		} else if (stateIsOn) {
-			finalBackgroundColor = 'rgba(var(--rgb-primary-color), 0.1)';
+		} else {
+			// Convert icon color to rgba with 0.4 transparency
+			const iconColorForBackground = this._convertColorToRgba(finalIconColor, 0.4);
+			finalBackgroundColor = iconColorForBackground;
 		}
 
 
@@ -565,6 +582,61 @@ class RoomCard extends LitElement {
 		return configuredColor;
 	}
 
+	// Convert color to rgba with specified opacity
+	_convertColorToRgba(color, opacity) {
+		// Handle CSS variables
+		if (color.startsWith('var(')) {
+			// For CSS variables, we'll create a fallback rgba with reasonable defaults
+			if (color.includes('--primary-color')) {
+				return `rgba(61, 90, 254, ${opacity})`; // Default primary color
+			} else if (color.includes('--secondary-text-color')) {
+				return `rgba(158, 158, 158, ${opacity})`; // Default secondary text color
+			} else {
+				return `rgba(61, 90, 254, ${opacity})`; // Fallback to primary color
+			}
+		}
+
+		// Handle hex colors
+		if (color.startsWith('#')) {
+			const hex = color.substring(1);
+			const r = parseInt(hex.substring(0, 2), 16);
+			const g = parseInt(hex.substring(2, 4), 16);
+			const b = parseInt(hex.substring(4, 6), 16);
+			return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+		}
+
+		// Handle rgb/rgba colors
+		if (color.startsWith('rgb')) {
+			const values = color.match(/\d+/g);
+			if (values && values.length >= 3) {
+				return `rgba(${values[0]}, ${values[1]}, ${values[2]}, ${opacity})`;
+			}
+		}
+
+		// Handle named colors (basic fallback)
+		const namedColors = {
+			'red': '255, 0, 0',
+			'green': '0, 128, 0',
+			'blue': '0, 0, 255',
+			'orange': '255, 165, 0',
+			'yellow': '255, 255, 0',
+			'purple': '128, 0, 128',
+			'pink': '255, 192, 203',
+			'grey': '128, 128, 128',
+			'gray': '128, 128, 128',
+			'white': '255, 255, 255',
+			'black': '0, 0, 0'
+		};
+
+		const colorLower = color.toLowerCase();
+		if (namedColors[colorLower]) {
+			return `rgba(${namedColors[colorLower]}, ${opacity})`;
+		}
+
+		// Fallback to a semi-transparent version of the primary color
+		return `rgba(61, 90, 254, ${opacity})`;
+	}
+
 	// Process secondary info to support icons, entities, and line breaks
 	_processSecondaryInfo(secondary) {
 		if (!secondary) return null;
@@ -594,10 +666,13 @@ class RoomCard extends LitElement {
 					const iconSize = this._getValueRawOrTemplate(
 						this._config.secondary_icon_size || '16px'
 					);
+					const iconSpacing = this._getValueRawOrTemplate(
+						this._config.secondary_icon_spacing || '0px'
+					);
 					parts.push(
 						html`<ha-icon
 							.icon=${iconName}
-							style="margin: 0 2px; vertical-align: middle; color: ${iconColor}; --mdc-icon-size: ${iconSize};"
+							style="margin: 0 ${iconSpacing}; vertical-align: middle; color: ${iconColor}; --mdc-icon-size: ${iconSize};"
 						></ha-icon>`
 					);
 				} else if (segment.startsWith('entity:')) {
@@ -776,7 +851,7 @@ class RoomCard extends LitElement {
 				align-items: stretch;
 				justify-content: space-between;
 				padding: 16px 8px 16px 16px;
-				height: 204px; /* 236px - 32px padding = 204px */
+				height: var(--card-height, 204px);
 				position: relative;
 				z-index: 2;
 				/* Ensure background circle can overflow */
@@ -806,8 +881,8 @@ class RoomCard extends LitElement {
 				align-items: center;
 				justify-content: center;
 				flex-shrink: 0;
-				margin-bottom: -60px;
-				margin-left: -10px;
+				margin-bottom: var(--icon-margin-bottom, -60px);
+				margin-left: var(--icon-margin-left, -10px);
 				width: var(--main-icon-size, 130px);
 				height: var(--main-icon-size, 130px);
 				/* Allow background circle to overflow */
@@ -871,9 +946,9 @@ class RoomCard extends LitElement {
 			.states {
 				display: flex;
 				flex-direction: column;
-				gap: 12px;
+				gap: var(--states-vertical-gap, 12px);
 				align-items: center;
-				height: 236px;
+				height: calc(var(--card-height, 204px) + 32px);
 				justify-content: flex-start;
 				padding-top: 20px;
 			}
@@ -932,13 +1007,13 @@ class RoomCard extends LitElement {
 			@media (max-width: 768px) {
 				.container {
 					padding: 12px 6px 12px 12px;
-					height: 176px; /* 200px - 24px padding = 176px */
+					height: calc(var(--card-height, 204px) * 0.86); /* Proportional scaling */
 				}
 
 				.states {
-					height: 176px;
+					height: calc(var(--card-height, 204px) * 0.86 + 24px);
 					padding-top: 0;
-					gap: 8px;
+					gap: calc(var(--states-vertical-gap, 12px) * 0.67);
 				}
 
 				.states.reverse-order {
